@@ -159,7 +159,11 @@ export async function callModel(env, content) {
   });
   if (!r.ok) {
     const code = r.status;
-    return { error: code === 429 || code === 529 ? 'The reading service is busy. Try again in a minute.' : code === 413 ? 'The file is too large for the reading service.' : code === 401 || code === 403 ? 'The reading service rejected the server key. Check ANTHROPIC_API_KEY.' : 'The reading service could not process this file.', status: code === 429 || code === 529 ? 503 : 502 };
+    let why = '';
+    try { const e = await r.json(); why = String((e && e.error && (e.error.message || e.error.type)) || '').slice(0, 200); } catch (e) {}
+    console.log('import: reading service answered ' + code + (why ? ' - ' + why : ''));
+    const more = why && ![401, 403, 429, 413, 529].includes(code) ? ' (Reading service said: ' + why + ')' : '';
+    return { error: code === 429 || code === 529 ? 'The reading service is busy. Try again in a minute.' : code === 413 ? 'The file is too large for the reading service.' : code === 401 || code === 403 ? 'The reading service rejected the server key. Check ANTHROPIC_API_KEY.' : 'The reading service could not process this file.' + more, status: code === 429 || code === 529 ? 503 : 502 };
   }
   const j = await r.json().catch(() => null);
   const tu = j && Array.isArray(j.content) ? j.content.find((b) => b.type === 'tool_use' && b.name === 'record_panel') : null;

@@ -50,6 +50,20 @@ function schPen(ops){
   };
   return P;
 }
+function schFrame(P){
+    P.r(10, 10, 1110, 780, {w: 1.6}); P.r(28, 28, 1074, 612, {w: 1});
+    for (let i = 0; i < 8; i++){
+      const x0 = 28 + i * 1074 / 8, xm = x0 + 1074 / 16;
+      if (i) { P.l(x0, 10, x0, 28, {w: .8}); P.l(x0, 640, x0, 658, {w: .8}); }
+      P.t(xm, 23, i + 1, {sz: 8, a: 'm'}); P.t(xm, 653, i + 1, {sz: 8, a: 'm'});
+    }
+    for (let j = 0; j < 6; j++){
+      const y0 = 28 + j * 612 / 6, ym = y0 + 612 / 12 + 3;
+      if (j){ P.l(10, y0, 28, y0, {w: .8}); P.l(1102, y0, 1120, y0, {w: .8}); }
+      P.t(19, ym, 'ABCDEF'[j], {sz: 8, a: 'm'}); P.t(1111, ym, 'ABCDEF'[j], {sz: 8, a: 'm'});
+    }
+    P.l(10, 658, 1120, 658, {w: 1.4});
+}
 function schemBuild(){
   const rows = diagRows(), three = S.phases === 3, dc = isDC(S), dp = dpOf(S);
   const rails = three ? ['L1', 'L2', 'L3', 'N', 'PE'] : ['L1', 'N', 'PE'];
@@ -66,22 +80,13 @@ function schemBuild(){
   const cnt = {F: 0, W: 0, X: 0, E: 0, XD: 0, M: 0, R: 0, U: 0};
   const sys = SYSTEMS.find(x => x.id === S.sysId);
   const out = [];
+  let dch = []; try { dch = schDaliChunks(); } catch (e) { dch = []; }
+  const NT = sheets.length + dch.length + 1;
+  const feedSheet = {}; sheets.forEach((l, i) => l.forEach(e => { if (e.o.t === 'f') feedSheet[e.o.m.id] = i + 1; }));
   sheets.forEach((list, si) => {
-    const ops = [], P = schPen(ops), N = sheets.length + 1;
+    const ops = [], P = schPen(ops), N = NT; const links = {};
     const first = si === 0;
-    /* frame, zone grid */
-    P.r(10, 10, 1110, 780, {w: 1.6}); P.r(28, 28, 1074, 612, {w: 1});
-    for (let i = 0; i < 8; i++){
-      const x0 = 28 + i * 1074 / 8, xm = x0 + 1074 / 16;
-      if (i) { P.l(x0, 10, x0, 28, {w: .8}); P.l(x0, 640, x0, 658, {w: .8}); }
-      P.t(xm, 23, i + 1, {sz: 8, a: 'm'}); P.t(xm, 653, i + 1, {sz: 8, a: 'm'});
-    }
-    for (let j = 0; j < 6; j++){
-      const y0 = 28 + j * 612 / 6, ym = y0 + 612 / 12 + 3;
-      if (j){ P.l(10, y0, 28, y0, {w: .8}); P.l(1102, y0, 1120, y0, {w: .8}); }
-      P.t(19, ym, 'ABCDEF'[j], {sz: 8, a: 'm'}); P.t(1111, ym, 'ABCDEF'[j], {sz: 8, a: 'm'});
-    }
-    P.l(10, 658, 1120, 658, {w: 1.4});
+    schFrame(P);
     /* rails */
     const rx0 = first ? 50 : 84, rx1 = SCH.X0 + SCH.PITCH * SCH.SLOTS + 6;
     rails.forEach((p, i) => {
@@ -135,12 +140,13 @@ function schemBuild(){
       P.t(hx + 5, 110, isF ? `${busLab(ph)} · module feed · ${fmt(r.Ib, 1)} A` : `${thr ? 'L1L2L3' : busLab(ph)} · ${c.P} W · ${fmt(r.Ib, 1)} A`, {sz: 6.8, c: '#555'});
       /* conductors from rails */
       const yB = SCH.YB, yT = SCH.YT;
-      lives.forEach(([p, x]) => { P.dot(x, RY[p]); P.l(x, RY[p], x, isZ ? yB + 4 : yB); });
+      lives.forEach(([p, x]) => { if (isZ) return; P.dot(x, RY[p]); P.l(x, RY[p], x, yB); });
       P.dot(nx, RY.N); P.l(nx, RY.N, nx, swN ? yB : yT - 3.4);
       P.dot(px, RY.PE); P.l(px, RY.PE, px, yT - 3.4, {d: 'dd'});
       /* protective device */
       if (!isZ){
         cnt.F++;
+        if (isF){ links[m.id] = links[m.id] || {fx: null, zx: []}; links[m.id].fx = lx; P.dot(lx, 278); }
         lives.forEach(([p, x]) => P.brk(x, yB, 'mcb'));
         if (swN) P.brk(nx, yB, 'mcb');
         const bx = lx - 9;
@@ -151,15 +157,16 @@ function schemBuild(){
         if (swN) P.l(lx + 3.2, yB + 19.3, nx + 3.2, yB + 19.3, {w: .9, d: 'd'});
         if (rcd){ P.e((lx + nx) / 2, yB + 52, (nx - lx) / 2 + 7, 4.5); P.t(px + 10, yB + 55, 'RCD', {sz: 6.5, c: '#444'}); }
       } else {
-        /* Lutron / module output channel */
-        const mi = modIdx[o.m.id];
-        P.r(lx - 10, yB + 4, 20, 30, {w: 1}); P.l(lx, yB, lx, yB + 4);
-        P.l(lx, yB + 34, lx, yT - 3.4);
-        P.t(lx, yB + 22, 'Z' + c.zone, {sz: 7.5, b: 1, a: 'm'});
-        P.t(lx + 8, yB + 12, 'F', {sz: 5.5, a: 'e', c: '#555'}); P.t(lx + 8, yB + 31, String(c.zone), {sz: 5.5, a: 'e', c: '#555'});
-        P.t(lx - 14, yB + 16, '-A' + mi, {sz: 8, b: 1, a: 'e'});
-        P.t(lx - 14, yB + 26, clip(o.m.model, 14), {sz: 6.5, a: 'e', c: '#444'});
-        P.t(lx - 14, yB + 35, 'channel', {sz: 6.5, a: 'e', c: '#555'});
+        /* Lutron / module output channel, fed from the module's output bus */
+        const mi = modIdx[o.m.id], zy = 288;
+        links[o.m.id] = links[o.m.id] || {fx: null, zx: []}; links[o.m.id].zx.push(lx);
+        P.l(lx, 278, lx, zy); P.r(lx - 10, zy, 20, 30, {w: 1.1, f: '#fff'});
+        P.l(lx, zy + 30, lx, yT - 3.4);
+        P.t(lx, zy + 19, 'Z' + c.zone, {sz: 7.5, b: 1, a: 'm'});
+        P.t(lx + 8, zy + 8, 'F', {sz: 5.5, a: 'e', c: '#555'}); P.t(lx + 8, zy + 27, String(c.zone), {sz: 5.5, a: 'e', c: '#555'});
+        P.t(lx - 14, zy + 10, '-A' + mi, {sz: 8, b: 1, a: 'e'});
+        P.t(lx - 14, zy + 20, clip(o.m.model, 14), {sz: 6.5, a: 'e', c: '#444'});
+        P.t(lx - 14, zy + 29, 'channel', {sz: 6.5, a: 'e', c: '#555'});
       }
       /* terminals */
       const tx = isZ ? [[lx, 'L'], [nx, 'N'], [px, 'PE']] : lives.map(([p, x]) => [x, p]).concat([[nx, 'N'], [px, 'PE']]);
@@ -187,30 +194,50 @@ function schemBuild(){
       const bw = SCH.PITCH * w - 8;
       P.r(cx - bw / 2, 408, bw, 140, {w: .8, d: 'dd', f: '#fafbfc'});
       if (area) P.t(cx - bw / 2 + 4, 419, '+' + clip(area, 18), {sz: 7.2, c: '#555'});
-      const bl = lx - 8, br = px + 8;
+      const bl = lx - 22, br = px + 22;
       P.r(bl, yL, br - bl, 58, {w: 1.3, f: '#fff'});
       const labs = thr ? ['L1', 'L2', 'L3', 'N', 'PE'] : ['L', 'N', 'PE'];
       const lxs = thr ? [lx, lx + 14, lx + 28, nx, px] : [lx, nx, px];
-      labs.forEach((s, i) => P.t(lxs[i], yL + 10, s, {sz: 6.3, a: 'm'}));
-      P.sym(cls, cx, yL + 34, thr, isF ? m.model : '');
-      P.l(cx, yL + 58, cx, yL + 62); P.earth(cx, yL + 62);
+      labs.forEach((s2, i) => P.t(lxs[i] - 3, yL + 9, s2, {sz: 5.8, a: 'e', c: '#444'}));
+      const ext = ({lamp: [9, 9], res: [5, 5], mot: [12, 12], sock: [4, 12], mod: [9, 9], box: [8, 8]})[cls];
+      if (!thr){
+        const yS = yL + 30;
+        P.sym(cls, lx, yS, false, isF ? m.model : '');
+        P.l(lx, yL, lx, yS - ext[0]);
+        const yb = yS + ext[1], yn = yb + 8;
+        P.l(lx, yb, lx, yn); P.l(lx, yn, nx, yn); P.l(nx, yL, nx, yn); P.dot(nx, yn);
+      } else {
+        const yS = yL + 36;
+        P.sym(cls, cx, yS, true, '');
+        [lx, lx + 14, lx + 28].forEach((x, i) => { const tx2 = cx - 8 + i * 8; P.l(x, yL, x, yL + 12); P.l(x, yL + 12, tx2, yS - ext[0]); });
+        P.l(nx, yL, nx, yL + 30); P.dot(nx, yL + 30);
+      }
+      P.l(px, yL, px, yL + 58, {d: 'dd'}); P.earth(px, yL + 58);
       P.t(cx, 518, tag, {sz: 9, b: 1, a: 'm'});
       P.t(cx, 529, clip(isF ? 'Module feed' : T(TYPES[c.type].l), 20), {sz: 7.2, a: 'm', c: '#333'});
       P.t(cx, 540, isF ? `${fmt(r.Ib, 1)} A` : `${c.P} W · ${fmt(r.Ib, 1)} A`, {sz: 7.2, a: 'm', c: '#555'});
-      /* schedule band data */
+      Object.keys(links).forEach(id => {
+      const lk = links[id], xs = lk.zx.concat(lk.fx != null ? [lk.fx] : []); if (!xs.length) return;
+      const x0 = lk.fx != null ? Math.min(...xs) : SCH.X0 - 10, x1 = Math.max(...xs), mi = modIdx[id];
+      P.l(x0, 278, x1, 278, {w: 1.3});
+      lk.zx.forEach(x => P.dot(x, 278));
+      P.t(x0 + 10, 270, `-A${mi} output bus` + (lk.fx != null ? ' (after its breaker)' : ' (from sheet ' + (feedSheet[id] || '?') + ')'), {sz: 6.5, c: '#444'});
+    });
+    /* schedule band data */
       const iz = r.cab && r.cab.Iz ? fmt(r.cab.Iz, 0) + ' A' : '-', vd = isF ? (r.cab && r.cab.vd != null ? fmt(r.cab.vd, 1) : '-') : fmt(r.vdTot, 1);
       const prot = isF ? `MCB ${r.In} A` : isZ ? `via ${o.m.id} ${R.m[o.m.id].In || '-'} A` : `${c.prot} ${r.curve === 'Std' ? '' : r.curve}${r.In} A${rcd ? ' ' + String(r.rcdMA || '30 mA').replace(' mA', 'mA') : ''}`;
       const st = statusOf(isF ? m.id : c.ref);
-      cells.push({cx, w, v: [thr ? 'L1 L2 L3' : busLab(ph), isF ? '-' : c.P + ' W', fmt(r.Ib, 1) + ' A', clip(prot, 17), `${thr ? 5 : 3}G${size} ${cabTy === 'xlpe' ? 'XLPE' : 'PVC'}`, len + ' m', iz, vd + ' %', stLabel[st]], st});
+      let ctl = '-'; try { ctl = isZ ? o.m.id + ' zone ' + c.zone : (!isF && c.ctl) ? clip(ctlLabel(c), 17) : isF ? 'Direct' : 'Direct'; } catch (e) {}
+      cells.push({cx, w, v: [thr ? 'L1 L2 L3' : busLab(ph), isF ? '-' : c.P + ' W', fmt(r.Ib, 1) + ' A', clip(prot, 17), `${thr ? 5 : 3}G${size} ${cabTy === 'xlpe' ? 'XLPE' : 'PVC'}`, len + ' m', iz, vd + ' %', ctl, stLabel[st]], st});
     });
     /* schedule band: one column per circuit, row labels at the left */
-    { const rowsL = ['Phase', 'Load', 'Design current Ib', 'Protection', 'Cable', 'Length', 'Cable rating Iz', 'Voltage drop', 'Status'];
-      const y0 = 556, rh = 9.1, x0 = 34, x1 = SCH.X0 + SCH.PITCH * SCH.SLOTS;
+    { const rowsL = ['Phase', 'Load', 'Design current Ib', 'Protection', 'Cable', 'Length', 'Cable rating Iz', 'Voltage drop', 'Controlled by', 'Status'];
+      const y0 = 556, rh = 8.2, x0 = 34, x1 = SCH.X0 + SCH.PITCH * SCH.SLOTS;
       P.r(x0, y0, x1 - x0, rh * rowsL.length, {w: 1});
-      rowsL.forEach((l, i) => { if (i % 2 === 0) P.r(x0, y0 + i * rh, x1 - x0, rh, {w: .01, c: '#f0f3f6', f: '#f0f3f6'}); if (i) P.l(x0, y0 + i * rh, x1, y0 + i * rh, {w: .4, c: '#9aa4ae'}); P.t(x0 + 4, y0 + i * rh + 6.6, l, {sz: 6.8, b: 1, c: '#333'}); });
+      rowsL.forEach((l, i) => { if (i % 2 === 0) P.r(x0, y0 + i * rh, x1 - x0, rh, {w: .01, c: '#f0f3f6', f: '#f0f3f6'}); if (i) P.l(x0, y0 + i * rh, x1, y0 + i * rh, {w: .4, c: '#9aa4ae'}); P.t(x0 + 4, y0 + i * rh + 6.1, l, {sz: 6.8, b: 1, c: '#333'}); });
       P.l(SCH.X0 - 4, y0, SCH.X0 - 4, y0 + rh * rowsL.length, {w: .8});
       for (let i = 0; i <= SCH.SLOTS; i++) P.l(SCH.X0 + i * SCH.PITCH, y0, SCH.X0 + i * SCH.PITCH, y0 + rh * rowsL.length, {w: .5, c: '#9aa4ae'});
-      cells.forEach(cl => cl.v.forEach((v, i) => P.t(cl.cx, y0 + i * rh + 6.6, v, {sz: 6.8, a: 'm', b: i === 8, c: i === 8 ? (cl.st === 'ok' ? '#2c7a4b' : cl.st === 'warn' ? '#9a6a12' : '#b3261e') : '#222'})));
+      cells.forEach(cl => cl.v.forEach((v, i) => P.t(cl.cx, y0 + i * rh + 6.1,v, {sz: 6.8, a: 'm', b: i === 9, c: i === 9 ? (cl.st === 'ok' ? '#2c7a4b' : cl.st === 'warn' ? '#9a6a12' : '#b3261e') : '#222'})));
     }
     const refs = list.map(e => e.o.t === 'f' ? e.o.m.id : e.o.c.ref);
     const dwg = 'Circuit diagram · ' + (refs.length > 1 ? refs[0] + ' to ' + refs[refs.length - 1] : (refs[0] || 'board'));
@@ -218,7 +245,8 @@ function schemBuild(){
     out.push({ops, label: refs.length > 1 ? refs[0] + ' to ' + refs[refs.length - 1] : (refs[0] || 'board')});
 
   });
-  out.push(schemLegend(sheets.length, sheets.length + 1, {sheets: out.map(x => 'Circuit diagram ' + x.label)}));
+  dch.forEach((ch, i) => out.push(schDaliSheet(sheets.length + i, NT, ch)));
+  out.push(schemLegend(NT - 1, NT, {sheets: out.map(x => x.title || ('Circuit diagram ' + x.label))}));
   return out;
 }
 
@@ -269,8 +297,7 @@ function schemLegend(si, N, titleCore){
   const dd = [['Standard', STD[S.std].n], ['Supply', sys ? sys.label : ''], ['Fault level', S.ik + ' kA'], ['Main isolator', (R.inc.In || '-') + ' A'], ['Incomer cable', `${R.inc.cab.size} mm2 ${S.incCable === 'pvc' ? 'PVC' : 'XLPE'}, ${S.incLen} m`], ['Connected load', fmt(R.power.conn / 1000, 2) + ' kW'], ['Demand', fmt(R.power.dem / 1000, 2) + ' kW'], ['Max phase current', fmt(R.inc.Imax, 1) + ' A']];
   dd.forEach((d, i) => { const x = 48 + (i % 2) * 320, y = 554 + Math.floor(i / 2) * 15; P.t(x, y, d[0], {sz: 7.2, c: '#555'}); P.t(x + 100, y, d[1], {sz: 7.5, b: 1}); });
   P.t(700, 536, 'Sheet index', {sz: 10, b: 1});
-  titleCore.sheets.forEach((l, i) => P.t(700, 554 + i * 12, `Sheet ${i + 1}: ${l}`, {sz: 7.5}));
-  P.t(700, 554 + titleCore.sheets.length * 12, `Sheet ${N}: Legend`, {sz: 7.5});
+  const sl = titleCore.sheets.concat(['Legend']); sl.forEach((l, i) => P.t(700 + Math.floor(i / 6) * 200, 554 + (i % 6) * 12, `Sheet ${i + 1}: ${clip(l, 30)}`, {sz: 7.2}));
   schTitle(P, si, N, 'Legend: symbols, tags and line styles', 'Symbols, device tags and conductor colours used on this drawing set');
   return {ops};
 }
@@ -291,6 +318,76 @@ function schTitle(P, si, N, drawing, sub){
   P.t(1010, 672, 'Sheet', {sz: 6.5, c: '#666'}); P.t(1010, 700, `${si + 1} / ${N}`, {sz: 18, b: 1});
   P.t(1010, 738, 'Scale', {sz: 6.5, c: '#666'}); P.t(1010, 752, 'None · A3', {sz: 8.5, b: 1});
   P.l(1000, 658, 1000, 790, {w: .6});
+}
+
+/* ---------- DALI network sheets, same drawing style ---------- */
+function schDaliChunks(){
+  if (typeof dAnalyse !== 'function' || !dS().units.length) return [];
+  const A = dAnalyse(), out = [];
+  A.lines.filter(l => l.members.length).forEach(l => {
+    const us = l.members.slice(), per = 24, parts = Math.max(1, Math.ceil(us.length / per));
+    for (let p = 0; p < parts; p++) out.push({l, units: us.slice(p * per, (p + 1) * per), p, parts, A});
+  });
+  return out;
+}
+function schDaliSheet(si, N, ch){
+  const ops = [], P = schPen(ops), l = ch.l, A = ch.A;
+  schFrame(P);
+  const mu = l.u, mc = l.c, tagOf = u => '-' + u.id;
+  const dline = (x, y, o) => P.l(x, y, x, o);
+  /* master / gateway */
+  P.r(40, 56, 170, 78, {w: 1.3, f: '#f3f6fa'});
+  P.t(48, 70, tagOf(mu), {sz: 10, b: 1}); P.t(48, 82, clip(mc.b + ' ' + mc.m, 30), {sz: 7.5}); P.t(48, 93, clip(l.label, 30), {sz: 7.2, c: '#444'});
+  P.t(48, 104, (mu.label || mu.area) ? clip(mu.label || mu.area, 30) : '', {sz: 7, c: '#555'});
+  P.t(54, 127, 'DA+', {sz: 6.5}); P.t(80, 127, 'DA-', {sz: 6.5});
+  const xp = 60, xn = 74;
+  /* bus power supply linked to this line */
+  let px0 = 250;
+  l.psus.slice(0, 1).forEach(u => {
+    const c = dCat(u.model);
+    P.r(px0, 56, 150, 78, {w: 1.3, f: '#f3f6fa'});
+    P.t(px0 + 8, 70, tagOf(u), {sz: 10, b: 1}); P.t(px0 + 8, 82, clip(c.b + ' ' + c.m, 26), {sz: 7.5}); P.t(px0 + 8, 93, 'DALI bus power supply', {sz: 7.2, c: '#444'});
+    P.t(px0 + 8, 104, (c.sup || '-') + ' mA guaranteed', {sz: 7, c: '#555'});
+    P.l(px0 + 40, 134, px0 + 40, 150); P.l(px0 + 54, 134, px0 + 54, 150);
+    P.l(px0 + 40, 150, px0 + 40, 262); P.l(px0 + 54, 150, px0 + 54, 270);
+    P.t(px0 + 36, 127, '+', {sz: 7, a: 'e'}); P.t(px0 + 58, 127, '-', {sz: 7});
+  });
+  /* terminals, cable, feeders */
+  P.l(xp, 134, xp, 160); P.l(xn, 134, xn, 160);
+  P.c(xp, 164, 3.4); P.c(xn, 164, 3.4); P.t(xp - 8, 167, '-X1', {sz: 7, a: 'e'});
+  P.t(xp, 178, '1', {sz: 6.3, a: 'm'}); P.t(xn, 178, '2', {sz: 6.3, a: 'm'});
+  P.l(xp, 168, xp, 270); P.l(xn, 168, xn, 278);
+  P.e((xp + xn) / 2, 204, 21, 5.5); P.t(xn + 24, 202, '-W1', {sz: 8, b: 1}); P.t(xn + 24, 212, '2x1.5 mm2 mains rated', {sz: 6.8}); P.t(xn + 24, 221, 'DALI is not SELV', {sz: 6.8, c: '#444'});
+  /* rows of units */
+  const rows = Math.ceil(ch.units.length / 8) || 1, ra0 = 290, rp = 104;
+  P.r(36, 264, 1058, 24 + rows * rp - 4, {w: .9, d: 'dd'});
+  P.t(44, 276, '+' + (ch.units.find(u => u.area) ? clip(ch.units.find(u => u.area).area, 30) + ' · ' : '') + 'DALI-2 devices, one line, fewer than ' + l.max + ' addresses', {sz: 7.2, c: '#444'});
+  for (let r = 0; r < rows; r++){
+    const ya = ra0 + r * rp, last = r === rows - 1;
+    P.l(xp, ya, 1074, ya, {w: 1.3}); P.l(xn, ya + 14, 1074, ya + 14, {w: 1.3});
+    P.dot(xp, ya); P.dot(xn, ya + 14);
+    if (!last){ P.l(xp, ya, xp, ya + rp); P.l(xn, ya + 14, xn, ya + 14 + rp); }
+    P.t(1078, ya + 3, 'DA+', {sz: 7, b: 1}); P.t(1078, ya + 17, 'DA-', {sz: 7, b: 1});
+  }
+  ch.units.forEach((u, i) => {
+    const c = dCat(u.model), r = Math.floor(i / 8), k = i % 8, ya = ra0 + r * rp, x = 140 + k * 116;
+    P.l(x - 7, ya, x - 7, ya + 30); P.l(x + 7, ya + 14, x + 7, ya + 30); P.dot(x - 7, ya); P.dot(x + 7, ya + 14);
+    P.r(x - 48, ya + 30, 96, 46, {w: 1.1, f: '#fff'});
+    P.t(x - 7, ya + 39, 'DA', {sz: 5.5, a: 'm', c: '#555'}); P.t(x + 7, ya + 39, 'DA', {sz: 5.5, a: 'm', c: '#555'});
+    P.t(x - 44, ya + 50, tagOf(u) + (l.assign[u.id] ? ' · ' + dAddr(l, u) : ''), {sz: 7.8, b: 1});
+    P.t(x - 44, ya + 60, clip(c.m, 19), {sz: 6.6, c: '#333'});
+    P.t(x - 44, ya + 70, clip(u.area || u.label || DKIND[c.k], 20), {sz: 6.3, c: '#555'});
+    if (c.k === 'driver'){ P.l(x, ya + 76, x, ya + 80); P.c(x, ya + 86, 6.5); P.l(x - 4.6, ya + 81.4, x + 4.6, ya + 90.6, {w: .9}); P.l(x + 4.6, ya + 81.4, x - 4.6, ya + 90.6, {w: .9}); }
+  });
+  /* line data */
+  const st = l.sup && l.mA > l.sup ? 'Overloaded' : l.sup ? 'OK' : 'No supply';
+  P.t(640, 74, `Line data: ${l.label}` + (ch.parts > 1 ? ` (part ${ch.p + 1} of ${ch.parts})` : ''), {sz: 9.5, b: 1});
+  [['Addresses used', `${l.addr} of ${l.max}`], ['Bus current', `${fmt(l.mA, 1)} mA`], ['Bus supply', l.sup ? `${l.sup} mA (${l.supBy})` : 'none linked'], ['Devices on line', String(l.members.length)], ['Check', st]].forEach((d, i) => { P.t(640, 92 + i * 12, d[0], {sz: 7.2, c: '#555'}); P.t(750, 92 + i * 12, d[1], {sz: 7.5, b: 1}); });
+  P.t(640, 160, 'Units are tagged with their schedule reference and DALI short address (A00 to A63).', {sz: 6.8, c: '#555'});
+  P.t(640, 170, 'DA+ and DA- carry no polarity. Keep the DALI pair apart from mains in screened trunking where possible.', {sz: 6.8, c: '#555'});
+  const title = `DALI network · ${l.label}` + (ch.parts > 1 ? ` · part ${ch.p + 1}/${ch.parts}` : '');
+  schTitle(P, si, N, title, 'DALI-2 bus: master, bus supply, drivers and luminaires');
+  return {ops, label: l.label, title: 'DALI network ' + l.label};
 }
 const schEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const schDash = d => d === 'd' ? ' stroke-dasharray="4 3"' : d === 'dd' ? ' stroke-dasharray="9 3 2 3"' : '';

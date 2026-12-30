@@ -655,14 +655,22 @@ function renderChecks(){
 }
 
 /* ---------- single-line diagram ---------- */
-function brkSym(x, y, col){ return `<circle cx="${x - 8}" cy="${y}" r="2.4" fill="var(--surface)" stroke="${col}" stroke-width="1.4"/><line x1="${x - 8}" y1="${y}" x2="${x + 6}" y2="${y - 9}" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/><line x1="${x + 6}" y1="${y}" x2="${x + 14}" y2="${y}" stroke="${col}" stroke-width="2"/><line x1="${x + 2}" y1="${y - 13}" x2="${x + 10}" y2="${y - 5}" stroke="${col}" stroke-width="1.3"/><line x1="${x + 10}" y1="${y - 13}" x2="${x + 2}" y2="${y - 5}" stroke="${col}" stroke-width="1.3"/>`; }
+function brkSym(x, y, col, kind){
+  /* IEC 60617: contact + blade; circuit-breaker cross at the blade end; thermal (rectangle) and magnetic (bar) release marks on MCB/RCBO; isolator bar for the incomer */
+  const b = `<circle cx="${x - 8}" cy="${y}" r="2.4" fill="var(--surface)" stroke="${col}" stroke-width="1.4"/><line x1="${x - 8}" y1="${y}" x2="${x + 6}" y2="${y - 9}" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/><line x1="${x + 6}" y1="${y}" x2="${x + 14}" y2="${y}" stroke="${col}" stroke-width="2"/>`;
+  if (kind === 'iso') return b + `<line x1="${x + 3}" y1="${y - 14}" x2="${x + 9}" y2="${y - 4}" stroke="${col}" stroke-width="1.6"/>`;
+  const cross = `<line x1="${x + 2}" y1="${y - 13}" x2="${x + 10}" y2="${y - 5}" stroke="${col}" stroke-width="1.3"/><line x1="${x + 10}" y1="${y - 13}" x2="${x + 2}" y2="${y - 5}" stroke="${col}" stroke-width="1.3"/>`;
+  const rel = `<rect x="${x - 3}" y="${y - 8}" width="6" height="3.2" transform="rotate(-33 ${x} ${y - 6})" fill="var(--surface)" stroke="${col}" stroke-width="1"/><path d="M${x - 5} ${y + 2.5}h6" stroke="${col}" stroke-width="1.6"/>`;
+  return b + cross + (kind === 'cb' ? '' : rel);
+}
+function earthSym(x, y, col){ return `<path d="M${x} ${y}v5M${x - 6} ${y + 5}h12M${x - 4} ${y + 8}h8M${x - 2} ${y + 11}h4" fill="none" stroke="${col || 'var(--ok)'}" stroke-width="1.4"/>`; }
 function loadSym(t, x, y){
   const st = 'fill="var(--surface)" stroke="var(--ink-2)" stroke-width="1.3"';
   if (t === 'lighting') return `<circle cx="${x}" cy="${y}" r="8" ${st}/><path d="M${x - 5.5} ${y - 5.5}L${x + 5.5} ${y + 5.5}M${x + 5.5} ${y - 5.5}L${x - 5.5} ${y + 5.5}" stroke="var(--ink-2)" stroke-width="1.3"/>`;
   if (t === 'sockets') return `<circle cx="${x}" cy="${y}" r="8" ${st}/><path d="M${x - 3} ${y - 4}v8M${x + 3} ${y - 4}v8" stroke="var(--ink-2)" stroke-width="1.5" stroke-linecap="round"/>`;
   if (t === 'av') return `<rect x="${x - 9}" y="${y - 7}" width="18" height="14" rx="2" ${st}/><path d="M${x - 6} ${y}q2-5 3 0t3 0t3 0" fill="none" stroke="var(--ink-2)" stroke-width="1.3"/>`;
   if (t === 'hvac') return `<circle cx="${x}" cy="${y}" r="8" ${st}/><text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink-2)">M</text>`;
-  if (t === 'heater') return `<rect x="${x - 9}" y="${y - 7}" width="18" height="14" rx="2" ${st}/><path d="M${x - 6} ${y}l2-4l3 8l3-8l2 4" fill="none" stroke="var(--ink-2)" stroke-width="1.3" stroke-linejoin="round"/>`;
+  if (t === 'heater') return `<rect x="${x - 10}" y="${y - 4.5}" width="20" height="9" ${st}/>`;
   if (t === 'galley') return `<rect x="${x - 8}" y="${y - 8}" width="16" height="16" rx="3" ${st}/><circle cx="${x}" cy="${y}" r="3.4" fill="none" stroke="var(--ink-2)" stroke-width="1.3"/>`;
   if (t === 'critical') return `<path d="M${x} ${y - 9}L${x + 9} ${y + 7}H${x - 9}Z" ${st} stroke-linejoin="round"/><path d="M${x} ${y - 3}v5" stroke="var(--ink-2)" stroke-width="1.6" stroke-linecap="round"/><circle cx="${x}" cy="${y + 4.6}" r=".9" fill="var(--ink-2)"/>`;
   return `<rect x="${x - 8}" y="${y - 7}" width="16" height="14" rx="2" ${st}/>`;
@@ -692,7 +700,7 @@ function renderDiagram(){
   let tx = 20;
   if (S.logo && S.logoW){ const lh = Math.min(56, S.logoH), lw = lh * S.logoW / S.logoH; g += `<image href="${S.logo}" x="16" y="${(yT - 14 - lh) / 2}" width="${lw}" height="${lh}" preserveAspectRatio="xMinYMid meet"/>`; tx = 16 + lw + 18; }
   g += `<text class="ink" x="${tx}" y="34" font-size="20" font-weight="700" style="font-family:var(--font-d)">${esc(S.name)}</text>`;
-  g += `<text class="ink2" x="${tx}" y="54" font-size="11">${esc(S.company || 'Multi-line diagram')} · ${esc(STD[S.std].n)} · ${esc(sys ? sys.label : '')} · Ik ${S.ik} kA</text>`;
+  g += `<text class="ink2" x="${tx}" y="54" font-size="11">${esc(S.company || 'Electrical schematic')} · ${esc(STD[S.std].n)} · ${esc(sys ? sys.label : '')} · Ik ${S.ik} kA</text>`;
   g += `<text class="ink2" x="${tx}" y="72" font-size="11">Connected ${fmt(R.power.conn / 1000, 2)} kW · demand ${fmt(R.power.dem / 1000, 2)} kW · ${fmt(R.power.kva / 1000, 2)} kVA · max phase ${fmt(R.inc.Imax, 1)} A</text>`;
   const leg = buses.map(p => ({p, t: isDC(S) ? (p === 'L1' ? 'Positive +' : 'Negative −') : p === 'N' ? 'Neutral' : p}));
   leg.forEach((l, i) => { const lx = W - 20 - (leg.length - i) * (isDC(S) ? 112 : 78); g += `<line x1="${lx}" y1="30" x2="${lx + 20}" y2="30" stroke="${PHV[l.p]}" stroke-width="3" stroke-linecap="round"/><text class="ink2" x="${lx + 26}" y="34" font-size="11">${l.t}</text>`; });
@@ -701,10 +709,10 @@ function renderDiagram(){
   const mid = (bxs[buses[0]] + bxs.N) / 2;
   g += `<circle cx="${mid}" cy="${yT + 8}" r="15" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6"/><path d="M${mid - 8} ${yT + 8} q4 -8 8 0 t8 0" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
    <text class="ink" x="${mid + 90}" y="${yT + 4}" font-size="12" font-weight="600">Supply ${esc(sys ? sys.label : '')}</text><text class="ink2" x="${mid + 90}" y="${yT + 20}" font-size="10">Incomer cable ${R.inc.cab.size} mm² ${S.incCable === 'pvc' ? 'PVC' : 'XLPE'} · ${S.incLen} m</text>
-   <line x1="${mid}" y1="${yT + 23}" x2="${mid}" y2="${yT + 40}" stroke="var(--ink)" stroke-width="2.2"/>${brkSym(mid, yT + 56, 'var(--ink)')}<line x1="${mid + 6}" y1="${yT + 56}" x2="${mid + 6}" y2="${yT + 56}" stroke="var(--ink)"/>
+   <line x1="${mid}" y1="${yT + 23}" x2="${mid}" y2="${yT + 40}" stroke="var(--ink)" stroke-width="2.2"/>${brkSym(mid, yT + 56, 'var(--ink)', 'iso')}<line x1="${mid + 6}" y1="${yT + 56}" x2="${mid + 6}" y2="${yT + 56}" stroke="var(--ink)"/>
    <rect x="${mid - 6}" y="${yT + 44}" width="0" height="0"/><line x1="${mid}" y1="${yT + 56}" x2="${mid}" y2="${y0 - 24}" stroke="var(--ink)" stroke-width="2.2"/>
    <rect x="${mid + 22}" y="${yT + 42}" width="188" height="30" rx="4" fill="var(--surface-2)" stroke="var(--line)"/><text class="ink" x="${mid + 30}" y="${yT + 55}" font-size="11" font-weight="600">Q0 main ${R.inc.In || '–'} A ${isLV(S) ? (dpOf(S) ? '2P' : '1P') + (isDC(S) ? ' DC' : '') : (three ? '3P+N' : (S.sysId === '1p240' && STD[S.std].fam === 'ul' ? '2P' : '1P+N'))}</text><text class="ink2" x="${mid + 30}" y="${yT + 68}" font-size="9.5">${esc(R.sel.mainS ? R.sel.mainS.mfr + ' ' + R.sel.mainS.series : 'generic')} · imbalance ${fmt(R.inc.imb, 0)} %</text>`;
-  if (S.spd) g += `<line x1="${mid}" y1="${yT + 90}" x2="${mid + 40}" y2="${yT + 90}" stroke="var(--ink)"/><rect x="${mid + 40}" y="${yT + 82}" width="28" height="16" rx="2" fill="var(--surface)" stroke="var(--ink)"/><path d="M${mid + 50} ${yT + 84} l-4 7 h6 l-4 7" fill="none" stroke="var(--warn)" stroke-width="1.5"/><text class="ink2" x="${mid + 76}" y="${yT + 94}" font-size="10">SPD type 2</text>`;
+  if (S.spd) g += `<line x1="${mid}" y1="${yT + 90}" x2="${mid + 40}" y2="${yT + 90}" stroke="var(--ink)"/><rect x="${mid + 40}" y="${yT + 82}" width="12" height="22" fill="var(--surface)" stroke="var(--ink)"/><path d="M${mid + 38} ${yT + 108}l16 -18" stroke="var(--ink)" stroke-width="1.2"/><path d="M${mid + 52} ${yT + 104}v8" stroke="var(--ink)" stroke-width="1.2"/>${earthSym(mid + 46, yT + 104, 'var(--ink)')}<text class="ink2" x="${mid + 62}" y="${yT + 94}" font-size="10">SPD type 2 (IEC 61643)</text>`;
   /* column heads */
   g += `<rect x="0" y="${y0 - 22}" width="${W}" height="20" fill="var(--surface-2)"/>`;
   [['CIRCUIT', colX.name], ['PROTECTION', colX.prot], ['CABLE', colX.cab], ['LOAD', colX.load], ['VD', colX.vd]].forEach(h => { g += `<text class="ink2" font-size="10" x="${h[1]}" y="${y0 - 8}" letter-spacing="1">${h[0]}</text>`; });
@@ -721,7 +729,7 @@ function renderDiagram(){
     let t = '';
     lives.forEach((l, k) => { const p = ph3 ? ['L1', 'L2', 'L3'][k] : ph3 === false ? l.p : l.p; const col = PHV[l.p]; t += `<line x1="${bxs[l.p]}" y1="${l.y}" x2="${XE}" y2="${l.y}" stroke="${col}" stroke-width="2.2"/><circle cx="${bxs[l.p]}" cy="${l.y}" r="3.4" fill="${col}" stroke="var(--surface)" stroke-width="1"/>`; });
     t += `<line x1="${bxs.N}" y1="${yN}" x2="${XE}" y2="${yN}" stroke="${NC}" stroke-width="2" ${poles.n ? '' : 'stroke-dasharray="1 0"'}/><circle cx="${bxs.N}" cy="${yN}" r="3.4" fill="${NC}" stroke="var(--surface)" stroke-width="1"/>`;
-    lives.forEach(l => { t += brkSym(XB, l.y, PHV[l.p]); });
+    lives.forEach(l => { t += brkSym(XB, l.y, PHV[l.p], 'mcb'); });
     if (poles.n){ const top = lives[0].y - 15, bot = yN + 8; t += `<rect x="${XB - 17}" y="${top}" width="36" height="${bot - top}" rx="3" fill="none" stroke="${rcd ? 'var(--phN)' : 'var(--ink-2)'}" stroke-width="1.2" stroke-dasharray="${rcd ? '0' : '3 2'}"/><circle cx="${XB - 8}" cy="${yN}" r="2.4" fill="var(--surface)" stroke="${NC}" stroke-width="1.4"/><line x1="${XB - 8}" y1="${yN}" x2="${XB + 6}" y2="${yN - 8}" stroke="${NC}" stroke-width="1.8" stroke-linecap="round"/>`; }
     if (rcd) t += `<circle cx="${XB + 28}" cy="${(lives[0].y + yN) / 2}" r="7" fill="var(--surface)" stroke="var(--phN)" stroke-width="1.6"/><text x="${XB + 28}" y="${(lives[0].y + yN) / 2 + 3}" text-anchor="middle" font-size="8" fill="var(--phN)" font-weight="700">Δ</text>`;
     return t;
@@ -734,7 +742,7 @@ function renderDiagram(){
       const r = R.c[o.c.id], col = PHV[r.ph], sc = stCol[statusOf(o.c.ref)];
       g += `<line x1="150" y1="${y - 5}" x2="176" y2="${y - 5}" stroke="${col}" stroke-width="2"/><line x1="158" y1="${y + 7}" x2="196" y2="${y + 7}" stroke="${NC}" stroke-width="2"/><circle cx="158" cy="${y + 7}" r="2.6" fill="${NC}"/><rect x="176" y="${y - 14}" width="28" height="16" rx="3" fill="var(--surface)" stroke="var(--ink-2)"/><text class="ink2" x="190" y="${y - 2}" text-anchor="middle" font-size="10">Z${o.c.zone}</text>
        <text class="ink" x="${colX.name}" y="${y + 4}" font-size="11"><tspan font-weight="600">${esc(o.c.ref)}</tspan> ${esc(clip(o.c.name, 30))}</text>${subSvg(o.c, y, colX.name)}<text class="ink2" x="${colX.prot}" y="${y + 4}" font-size="11">via ${o.m.id} (${R.m[o.m.id].In || '–'} A) · L + N</text><text class="ink2" x="${colX.cab}" y="${y + 4}" font-size="11">${cabTxt(r.cab, false, o.c.cable)} · ${o.c.len} m</text>
-       ${loadSym(o.c.type, 884, y)}${loadBar(colX.load, y, r.Ib, R.m[o.m.id].In)}<text class="ink2" x="${colX.load + 62}" y="${y + 4}" font-size="11">${o.c.P} W · ${fmt(r.Ib, 1)} A</text><text fill="${r.vdTot > r.lim ? 'var(--bad)' : 'var(--ink-2)'}" font-weight="${r.vdTot > r.lim ? 700 : 400}" x="${colX.vd}" y="${y + 4}" font-size="11">${fmt(r.vdTot, 1)}%</text><circle cx="${colX.st}" cy="${y}" r="5" fill="${sc}"/>`;
+       ${loadSym(o.c.type, 884, y)}${earthSym(884, y + 9)}${loadBar(colX.load, y, r.Ib, R.m[o.m.id].In)}<text class="ink2" x="${colX.load + 62}" y="${y + 4}" font-size="11">${o.c.P} W · ${fmt(r.Ib, 1)} A</text><text fill="${r.vdTot > r.lim ? 'var(--bad)' : 'var(--ink-2)'}" font-weight="${r.vdTot > r.lim ? 700 : 400}" x="${colX.vd}" y="${y + 4}" font-size="11">${fmt(r.vdTot, 1)}%</text><circle cx="${colX.st}" cy="${y}" r="5" fill="${sc}"/>`;
     } else if (o.t === 'f'){
       const r = R.m[o.m.id], col = PHV[r.ph], sc = stCol[statusOf(o.m.id)], n = S.circuits.filter(c => c.mod === o.m.id).length;
       g += conductors([{p: r.ph, y: y - 5}], y + 7, false, {n: dp}, false);
@@ -747,7 +755,7 @@ function renderDiagram(){
       const yN = r.thr ? y + 11 : y + 7;
       g += conductors(lives, yN, r.thr, {n: rcd || dp || r.thr && rcd}, rcd);
       g += `${chip(XE + 6, c.ref, col)}<text class="ink" x="${colX.name + 0}" y="${y + 4}" font-size="11">${esc(clip(c.name, 32))}</text>${subSvg(c, y, colX.name)}<text class="ink2" x="${colX.prot}" y="${y + 4}" font-size="11">${c.prot} ${r.curve === 'Std' ? '' : r.curve}${r.In} A${rcd ? ' ' + (r.rcdMA || '30 mA') : ''} · ${isDC(S) ? '+ / −' : (r.thr ? 'L1L2L3' : r.ph) + '+N'}</text><text class="ink2" x="${colX.cab}" y="${y + 4}" font-size="11">${cabTxt(r.cab, r.thr, c.cable)} · ${c.len} m</text>
-       ${loadSym(c.type, 884, y)}${loadBar(colX.load, y, r.Ib, r.In)}<text class="ink2" x="${colX.load + 62}" y="${y + 4}" font-size="11">${c.P} W · ${fmt(r.Ib, 1)} A</text><text fill="${r.vdTot > r.lim ? 'var(--bad)' : 'var(--ink-2)'}" font-weight="${r.vdTot > r.lim ? 700 : 400}" x="${colX.vd}" y="${y + 4}" font-size="11">${fmt(r.vdTot, 1)}%</text><circle cx="${colX.st}" cy="${y}" r="5" fill="${sc}"/>`;
+       ${loadSym(c.type, 884, y)}${earthSym(884, y + 9)}${loadBar(colX.load, y, r.Ib, r.In)}<text class="ink2" x="${colX.load + 62}" y="${y + 4}" font-size="11">${c.P} W · ${fmt(r.Ib, 1)} A</text><text fill="${r.vdTot > r.lim ? 'var(--bad)' : 'var(--ink-2)'}" font-weight="${r.vdTot > r.lim ? 700 : 400}" x="${colX.vd}" y="${y + 4}" font-size="11">${fmt(r.vdTot, 1)}%</text><circle cx="${colX.st}" cy="${y}" r="5" fill="${sc}"/>`;
     }
   });
   /* footer */
@@ -759,7 +767,7 @@ function renderDiagram(){
   { const bx0 = W - 400, by0 = fy + 8, cells = [['Project', clip(S.name, 24), 0, 0, 200], ['Company', clip(S.company || '–', 18), 200, 0, 190], ['Standard', clip(STD[S.std].n, 22), 0, 1, 200], ['Date', new Date().toLocaleDateString(), 200, 1, 190]];
     g += `<rect x="${bx0}" y="${by0}" width="390" height="40" fill="var(--surface)" stroke="var(--ink-2)" stroke-width="1.2"/><line x1="${bx0}" y1="${by0 + 20}" x2="${bx0 + 390}" y2="${by0 + 20}" stroke="var(--ink-2)"/><line x1="${bx0 + 200}" y1="${by0}" x2="${bx0 + 200}" y2="${by0 + 40}" stroke="var(--ink-2)"/>`;
     cells.forEach(c => { g += `<text class="ink2" x="${bx0 + c[2] + 5}" y="${by0 + c[3] * 20 + 8}" font-size="7">${c[0]}</text><text class="ink" x="${bx0 + c[2] + 5}" y="${by0 + c[3] * 20 + 17}" font-size="10" font-weight="600">${esc(c[1])}</text>`; }); }
-  return `<div class="card"><h2>Multi-line diagram</h2><p class="note" style="margin:6px 0 10px">${isDC(S) ? 'Every conductor is drawn: positive (red) and negative (dark) from the two busbars. A dashed box around the poles marks a double-pole breaker. Single-pole breakers sit in the positive only.' : 'Every conductor is drawn: each live from its phase bus and the neutral from the N bus. A dashed box around the poles marks a breaker that also switches the neutral; a Δ marks the RCD. Single-pole MCBs pass the neutral straight through. Dashed lines show circuits switched by a Lutron module zone.'}</p><div class="zoomrow"><span class="note">${fitD ? 'Fitted to the screen' : 'Full size, scroll sideways'}</span><button class="btn sm" data-a="zoomD">${fitD ? 'Full size' : 'Fit to screen'}</button></div><div class="scroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:${fitD ? 0 : W}px;width:100%;height:auto;display:block;background:var(--surface)" role="img" aria-label="Multi-line diagram">${g}</svg></div></div>`;
+  return `<div class="card"><h2>${T('Electrical schematic')}</h2><p class="note" style="margin:6px 0 10px">${isDC(S) ? 'Every conductor is drawn: positive (red) and negative (dark) from the two busbars. A dashed box around the poles marks a double-pole breaker. Single-pole breakers sit in the positive only.' : 'Every conductor is drawn: each live from its phase bus and the neutral from the N bus. A dashed box around the poles marks a breaker that also switches the neutral; a Δ marks the RCD. Single-pole MCBs pass the neutral straight through. Dashed lines show circuits switched by a Lutron module zone.'}</p><p class="note" style="margin:0 0 10px">${T('Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.')}</p><div class="zoomrow"><span class="note">${fitD ? 'Fitted to the screen' : 'Full size, scroll sideways'}</span><button class="btn sm" data-a="zoomD">${fitD ? 'Full size' : 'Fit to screen'}</button></div><div class="scroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:${fitD ? 0 : W}px;width:100%;height:auto;display:block;background:var(--surface)" role="img" aria-label="Electrical schematic">${g}</svg></div></div>`;
 }
 
 /* ---------- export ---------- */
@@ -845,7 +853,7 @@ function pdfLoadSym(doc, t, x, y){
   else if (t === 'sockets'){ doc.circle(x, y, 1.9, 'FD'); doc.line(x - .7, y - 1, x - .7, y + 1); doc.line(x + .7, y - 1, x + .7, y + 1); }
   else if (t === 'av'){ box(); doc.lines([[.5, -1.1, .8, 0, 1.2, 0]], x - 1.5, y, [1, 1], 'S'); doc.lines([[.5, 1.1, .8, 0, 1.2, 0]], x, y, [1, 1], 'S'); }
   else if (t === 'hvac'){ doc.circle(x, y, 1.9, 'FD'); doc.setFont('helvetica', 'bold'); doc.setFontSize(5.5); doc.setTextColor(...g); doc.text('M', x, y + .8, {align: 'center'}); }
-  else if (t === 'heater'){ box(); doc.line(x - 1.4, y, x - .9, y - 1); doc.line(x - .9, y - 1, x - .2, y + 1); doc.line(x - .2, y + 1, x + .5, y - 1); doc.line(x + .5, y - 1, x + 1.4, y); }
+  else if (t === 'heater'){ doc.rect(x - 2.4, y - 1, 4.8, 2, 'FD'); }
   else if (t === 'galley'){ doc.roundedRect(x - 1.9, y - 1.9, 3.8, 3.8, .7, .7, 'FD'); doc.circle(x, y, .8, 'S'); }
   else if (t === 'critical'){ doc.triangle(x, y - 2.1, x + 2.1, y + 1.7, x - 2.1, y + 1.7, 'FD'); doc.line(x, y - .7, x, y + .6); doc.setFillColor(...g); doc.circle(x, y + 1.1, .2, 'F'); }
   else box();
@@ -864,7 +872,7 @@ function pdfDiagram(doc, logo, PW, ML){
   const sys = SYSTEMS.find(x => x.id === S.sysId);
   pages.forEach((idxs, pg) => {
     doc.addPage(); logo();
-    txt(PT('Multi-line diagram'), ML, 14, 13, true); txt(`${S.name}${S.company ? ' · ' + S.company : ''}   ${PT('(page ' + (pg + 1) + ' of ' + pages.length + ')')}`, ML, 19, 8);
+    txt(PT('Electrical schematic'), ML, 14, 13, true); txt(`${S.name}${S.company ? ' · ' + S.company : ''}   ${PT('(page ' + (pg + 1) + ' of ' + pages.length + ')')}`, ML, 19, 8);
     txt(`${STD[S.std].n} · ${sys ? sys.label : ''} · Ik ${S.ik} kA · ${buses.filter(p => p !== 'N').join(' ')} and N conductors shown`, ML, 23.5, 7.5, false, [90, 98, 106]);
     let y = 28;
     if (pg === 0){
@@ -889,7 +897,7 @@ function pdfDiagram(doc, logo, PW, ML){
     let yy = y;
     idxs.forEach((i, n) => {
       const o = out[i], h = hts[i] * k, yc = yy + h / 2 - .5, next = out[i + 1] && idxs.includes(i + 1) ? out[i + 1] : null;
-      const sym = (x, y2, c) => { doc.setDrawColor(...c); doc.setLineWidth(.35); doc.setFillColor(255, 255, 255); doc.circle(x, y2, .45, 'FD'); line(x, y2, x + 2.2, y2 - 1.8, c, .45); line(x + 1, y2 - 3, x + 2.6, y2 - 1.3, c, .25); line(x + 2.6, y2 - 3, x + 1, y2 - 1.3, c, .25); };
+      const sym = (x, y2, c) => { doc.setDrawColor(...c); doc.setLineWidth(.35); doc.setFillColor(255, 255, 255); doc.circle(x, y2, .45, 'FD'); line(x, y2, x + 2.2, y2 - 1.8, c, .45); line(x + 1, y2 - 3, x + 2.6, y2 - 1.3, c, .25); line(x + 2.6, y2 - 3, x + 1, y2 - 1.3, c, .25); line(x + .3, y2 + .5, x + 1.5, y2 + .5, c, .4); doc.setLineWidth(.2); doc.rect(x + .6, y2 - 1.5, 1.1, .6); };
       const stc = { ok: [44, 122, 75], warn: [154, 106, 18], bad: [179, 38, 30] };
       const dot = (ref) => { doc.setFillColor(...stc[statusOf(ref)]); doc.circle(X(1135), yc, 1, 'F'); };
       const cond = (lives, yN, neutralSw, rcd) => {

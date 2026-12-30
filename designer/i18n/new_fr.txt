@@ -499,3 +499,5 @@
 1349|Forfait démo : seul l'export PDF est disponible, marqué « DBoard Designer Demo ». Excel, CSV et le fichier de projet font partie du forfait complet.
 1350|Activer les limites de forfait ? Les nouveaux comptes et les comptes démo seront limités immédiatement. Les comptes existants avec accès Gratuit ou Payant ne sont pas concernés.
 1351|Limiter les comptes démo à partir de la date choisie ? Les comptes existants avec accès Gratuit ou Payant ne sont pas concernés.
+1398|Electrical schematic
+1399|Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.

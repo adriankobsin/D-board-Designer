@@ -1395,3 +1395,5 @@
 1395|Utilisez le bouton soleil et lune pour passer du mode clair au mode sombre, et le menu de langue en haut pour changer de langue. Les deux sont mémorisés sur cet appareil.
 1396|L'introduction en haut
 1397|La courte introduction au-dessus des onglets peut être retirée avec son bouton <b>Hide</b>. Elle reste masquée sur cet appareil.
+1398|Electrical schematic
+1399|Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.

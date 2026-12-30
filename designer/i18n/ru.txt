@@ -1395,3 +1395,5 @@
 1395|Кнопка с солнцем и луной переключает светлый и тёмный режим, а меню языка сверху меняет язык. Оба выбора запоминаются на этом устройстве.
 1396|Вступление сверху
 1397|Короткое вступление над вкладками можно убрать кнопкой <b>Hide</b>. Оно остаётся скрытым на этом устройстве.
+1398|Electrical schematic
+1399|Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.

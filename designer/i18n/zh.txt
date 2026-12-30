@@ -1395,3 +1395,5 @@
 1395|用太阳和月亮按钮切换浅色和深色模式，用顶部的语言菜单切换语言。两者都会记在本设备上。
 1396|顶部的介绍
 1397|标签页上方的简短介绍可用 <b>Hide</b> 按钮移除，在本设备上将保持隐藏。
+1398|Electrical schematic
+1399|Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.

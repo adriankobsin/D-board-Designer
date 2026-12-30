@@ -499,3 +499,5 @@
 1349|แผนเดโม: ส่งออกได้เฉพาะ PDF ที่ระบุ "DBoard Designer Demo" เท่านั้น Excel, CSV และไฟล์โปรเจกต์เป็นส่วนหนึ่งของแผนเต็ม
 1350|เปิดการจำกัดแผนหรือไม่ บัญชีใหม่และบัญชีเดโมจะถูกจำกัดทันที บัญชีเดิมที่ใช้งานฟรีหรือชำระเงินแล้วไม่ได้รับผลกระทบ
 1351|จำกัดบัญชีเดโมตั้งแต่วันที่เลือกหรือไม่ บัญชีเดิมที่ใช้งานฟรีหรือชำระเงินแล้วไม่ได้รับผลกระทบ
+1398|Electrical schematic
+1399|Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.

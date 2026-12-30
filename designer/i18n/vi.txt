@@ -1395,3 +1395,5 @@
 1395|Dùng nút mặt trời và mặt trăng để chuyển giữa chế độ sáng và tối, và menu ngôn ngữ ở trên cùng để đổi ngôn ngữ. Cả hai được nhớ trên thiết bị này.
 1396|Phần giới thiệu ở trên cùng
 1397|Phần giới thiệu ngắn phía trên các tab có thể gỡ bằng nút <b>Hide</b>. Nó vẫn bị ẩn trên thiết bị này.
+1398|Electrical schematic
+1399|Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.

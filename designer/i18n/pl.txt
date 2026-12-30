@@ -1395,3 +1395,5 @@
 1395|Przycisk ze słońcem i księżycem przełącza tryb jasny i ciemny, a menu języka u góry zmienia język. Oba ustawienia są zapamiętywane na tym urządzeniu.
 1396|Wstęp u góry
 1397|Krótki wstęp nad kartami można usunąć przyciskiem <b>Hide</b>. Pozostaje ukryty na tym urządzeniu.
+1398|Electrical schematic
+1399|Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.

@@ -1395,3 +1395,5 @@
 1395|Folosește butonul cu soare și lună pentru a comuta între modul luminos și cel întunecat, iar meniul de limbă de sus pentru a schimba limba. Ambele sunt reținute pe acest dispozitiv.
 1396|Introducerea de sus
 1397|Scurta introducere de deasupra filelor poate fi eliminată cu butonul <b>Hide</b>. Rămâne ascunsă pe acest dispozitiv.
+1398|Electrical schematic
+1399|Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.

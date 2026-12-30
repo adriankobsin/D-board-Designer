@@ -1395,3 +1395,5 @@
 1395|Gunakan tombol matahari dan bulan untuk beralih antara mode terang dan gelap, dan menu bahasa di atas untuk mengganti bahasa. Keduanya diingat di perangkat ini.
 1396|Pengantar di atas
 1397|Pengantar singkat di atas tab dapat dihapus dengan tombol <b>Hide</b>. Tetap tersembunyi di perangkat ini.
+1398|Electrical schematic
+1399|Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.

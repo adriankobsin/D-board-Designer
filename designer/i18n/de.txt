@@ -1395,3 +1395,5 @@
 1395|Mit der Sonne-und-Mond-Schaltfläche wechseln Sie zwischen hellem und dunklem Modus, mit dem Sprachmenü oben ändern Sie die Sprache. Beides wird auf diesem Gerät gespeichert.
 1396|Die Einleitung oben
 1397|Die kurze Einleitung über den Registerkarten lässt sich mit der Schaltfläche <b>Hide</b> entfernen. Sie bleibt auf diesem Gerät ausgeblendet.
+1398|Electrical schematic
+1399|Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.

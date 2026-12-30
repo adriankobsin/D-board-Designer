@@ -499,3 +499,5 @@
 1349|演示套餐：仅可导出标有“DBoard Designer Demo”的 PDF。Excel、CSV 和项目文件属于完整套餐。
 1350|开启套餐限制？新账户和演示账户将立即受限。已有的免费或付费账户不受影响。
 1351|从所选日期起限制演示账户？已有的免费或付费账户不受影响。
+1398|Electrical schematic
+1399|Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.

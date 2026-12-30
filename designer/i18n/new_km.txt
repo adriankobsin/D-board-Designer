@@ -499,3 +499,5 @@
 1349|គម្រោងសាកល្បង៖ មានតែការនាំចេញ PDF ដែលមានសម្គាល់ "DBoard Designer Demo"។ Excel, CSV និងឯកសារគម្រោងជាផ្នែកនៃគម្រោងពេញលេញ។
 1350|បើកការកំណត់គម្រោង? គណនីថ្មី និងគណនីសាកល្បងនឹងត្រូវកំណត់ភ្លាមៗ។ គណនីដែលមានស្រាប់ដែលប្រើឥតគិតថ្លៃ ឬបានបង់ប្រាក់មិនរងផលប៉ះពាល់ទេ។
 1351|កំណត់គណនីសាកល្បងចាប់ពីថ្ងៃដែលបានជ្រើស? គណនីដែលមានស្រាប់ដែលប្រើឥតគិតថ្លៃ ឬបានបង់ប្រាក់មិនរងផលប៉ះពាល់ទេ។
+1398|Electrical schematic
+1399|Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.

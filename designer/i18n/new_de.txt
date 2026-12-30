@@ -499,3 +499,5 @@
 1349|Demo-Plan: Nur der PDF-Export ist verfügbar, gekennzeichnet mit „DBoard Designer Demo“. Excel, CSV und die Projektdatei gehören zum Vollplan.
 1350|Tarifbeschränkungen einschalten? Neue und Demo-Konten werden sofort beschränkt. Bestehende Konten mit kostenlosem oder bezahltem Zugang sind nicht betroffen.
 1351|Demo-Konten ab dem gewählten Datum beschränken? Bestehende Konten mit kostenlosem oder bezahltem Zugang sind nicht betroffen.
+1398|Electrical schematic
+1399|Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.

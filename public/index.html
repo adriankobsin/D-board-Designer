@@ -3548,7 +3548,7 @@ function pdfDiagram(doc, logo, PW, ML){
       cells.forEach(c => { txt(PT(c[0]), bx0 + c[2] * cw + 1, by0 + c[3] * rh + 2, 4.5, false, [110, 118, 126]); txt(clip(String(c[1]), 24), bx0 + c[2] * cw + 1, by0 + c[3] * rh + 4.8, 6, true); }); }
   });
 }
-const PDF_SECS = [['cover', 'Cover page with company details', 1], ['panel', 'Panel layout', 1], ['diagram', 'Multi-line diagram', 1], ['schematic', 'Electrical schematic (circuit diagrams, IEC symbols)', 1], ['dali', 'DALI network and module layout', 1], ['sched', 'Circuit schedule', 1], ['lighting', 'Lighting schedule (area and what controls each circuit)', 1], ['bom', 'Bill of materials', 0]];
+const PDF_SECS = [['cover', 'Cover page with company details', 1], ['panel', 'Panel layout', 1], ['schematic', 'Electrical schematic (circuit diagrams, IEC symbols)', 1], ['dali', 'DALI network and module layout', 1], ['sched', 'Circuit schedule', 1], ['lighting', 'Lighting schedule (area and what controls each circuit)', 1], ['bom', 'Bill of materials', 0]];
 let pdfOpt = {};
 PDF_SECS.forEach(x => { pdfOpt[x[0]] = !!x[2]; });
 try { const sv = JSON.parse(localStorage.getItem('dbd_pdfsecs') || 'null'); if (sv) PDF_SECS.forEach(x => { if (typeof sv[x[0]] === 'boolean') pdfOpt[x[0]] = sv[x[0]]; }); } catch (e) {}
@@ -3646,7 +3646,6 @@ function exportPDF(){
   doc.setTextColor(0);
   };
   if (want('panel')) for (let r0 = 0; r0 < B.rows; r0 += RPP){ newPage(); pageHead(PT('Panel layout')); panelPage(r0, Math.min(B.rows, r0 + RPP)); }
-  if (want('diagram')){ if (firstPage){ dropFirst = true; firstPage = false; } pdfDiagram(doc, logo, PW, ML); doc.setTextColor(0); firstPage = false; }
   if (want('schematic')){ try { schemBuild().forEach(sh => { newPage(); schemPdf(doc, sh.ops); }); } catch (e) { console.warn('Schematic pages skipped', e); } }
   if (want('dali')){ if (firstPage && dS().units.length){ dropFirst = true; firstPage = false; } try { dPdf(doc, logo, PW, ML); firstPage = false; } catch (e) { console.warn('DALI pages skipped', e); } }
   if (want('sched') || (want('bom') && !want('lighting'))){ newPage(); logo(); }

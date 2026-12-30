@@ -46,7 +46,7 @@ with sync_playwright() as p:
         pg.evaluate("SA.adminTab='users'; saGo('admin')"); pg.wait_for_timeout(1500); check(pg, 'admin_users', tag)
         pg.evaluate("SA.adminTab='reports'; saGo('admin')"); pg.wait_for_timeout(1200); check(pg, 'admin_reports', tag)
         pg.evaluate("saGo('dashboard')"); pg.wait_for_selector('.sa-proj'); pg.click('.sa-proj >> nth=0 >> [data-sa=open]'); pg.wait_for_selector('.wrap', state='visible'); pg.wait_for_timeout(800)
-        for t in ['setup', 'panel', 'circuits', 'equipment', 'checks', 'diagram', 'dali', 'tools', 'export', 'help']:
+        for t in ['setup', 'panel', 'circuits', 'equipment', 'checks', 'schematic', 'dali', 'tools', 'export', 'help']:
             pg.evaluate("window.scrollTo(0,0)"); pg.click(f'#tabs [data-t={t}]') if pg.locator(f'#tabs [data-t={t}]').count() else pg.click('#helpbtn'); pg.wait_for_timeout(700); check(pg, 'designer_' + t, tag)
         ctx.close()
     b.close()

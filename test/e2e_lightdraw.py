@@ -23,21 +23,21 @@ with sync_playwright() as p:
       S.circuits.push(mk({ref:'LT2',name:'Dining downlights',area:'Dining room',ctl:'d:D1'}));
       S.circuits.push(mk({ref:'LT3',name:'Bridge lamps',area:'Wheelhouse'}));
       fix(); refresh(true);})()"""%mid)
-    pg.evaluate("tab='diagram'; draw(); renderTabs()")
+    pg.evaluate("tab='schematic'; draw(); renderTabs()")
     svg=pg.evaluate("document.querySelector('#view').innerText")
-    ok('diagram shows area for a dimmer-channel circuit', 'Area: Main saloon' in svg, svg[-400:])
-    ok('diagram shows area and driver for a DALI circuit', 'Area: Dining room' in svg and 'Ctrl: D1' in svg)
-    ok('diagram shows area for a direct lighting circuit', 'Area: Wheelhouse' in svg)
+    ok('schematic shows area for a dimmer-channel circuit', '+Main saloon' in svg, svg[-400:])
+    ok('schematic shows area and driver for a DALI circuit', '+Dining room' in svg and 'D1' in svg)
+    ok('schematic shows area for a direct lighting circuit', '+Wheelhouse' in svg)
     rows=pg.evaluate("schedRows()"); head=pg.evaluate("SCHED_HEAD")
     ok('schedule has Area and Controlled by columns', head[-2:]==['Area','Controlled by'] and all(len(r)==len(head) for r in rows), head)
     r2=[r for r in rows if r[0]=='LT2'][0]
     ok('schedule row carries area and controller', r2[16]=='Dining room' and 'D1' in r2[17], r2)
     pg.evaluate("tab='export'; draw(); renderTabs()")
-    pg.evaluate("Object.keys(pdfOpt).forEach(k=>pdfOpt[k]=false); pdfOpt.diagram=true; pdfOpt.sched=true; pdfOpt.lighting=true")
+    pg.evaluate("Object.keys(pdfOpt).forEach(k=>pdfOpt[k]=false); pdfOpt.schematic=true; pdfOpt.sched=true; pdfOpt.lighting=true")
     with pg.expect_download(timeout=60000) as d: pg.evaluate("exportPDF()")
     f='/tmp/lightdraw.pdf'; d.value.save_as(f)
     txt=subprocess.run(['pdftotext','-layout',f,'-'],capture_output=True,text=True).stdout
-    ok('PDF diagram shows area line', 'Area: Main saloon' in txt, txt[:200])
+    ok('PDF schematic shows area', 'Main saloon' in txt, txt[:200])
     ok('PDF circuit schedule has Area column', 'Dining room' in txt and 'Area' in txt)
     ok('PDF has lighting schedule section', 'Lighting schedule' in txt and 'What each output controls' in txt)
     ok('PDF lighting schedule lists controllers', 'Dining drivers' in txt or 'D1' in txt)

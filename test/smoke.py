@@ -4,7 +4,7 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
     pg.goto('http://localhost:8800'); pg.wait_for_selector('#tabs button'); 
     print('local mode: designer visible', pg.is_visible('.wrap'), 'saas chrome', pg.query_selector('#saUM') is not None)
-    for t in ['setup','circuits','equipment','checks','diagram','tools','export','help','panel']:
+    for t in ['setup','circuits','equipment','checks','schematic','tools','export','help','panel']:
         pg.click(f'#tabs [data-t={t}]') if pg.query_selector(f'#tabs [data-t={t}]') else pg.click(f'text={t.capitalize()}'); pg.wait_for_timeout(250)
     pg.click('#tabs >> text=Export')
     for label in ['PDF','Excel','CSV']:

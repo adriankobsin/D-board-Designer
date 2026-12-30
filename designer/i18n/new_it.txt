@@ -501,3 +501,9 @@
 1351|Limitare gli account demo dalla data scelta? Gli account esistenti con accesso Gratuito o A pagamento non sono interessati.
 1398|Electrical schematic
 1399|Symbols follow IEC 60617: switch-disconnector with bar (main isolator), circuit breaker with cross and thermal and magnetic release marks (MCB), the ring and Δ for an RCD or RCBO, a lamp as a circle with a cross, M for a motor, a plain rectangle for a heater, and the earth symbol for the protective conductor.
+1400|Schematic
+1401|Electrical schematic (circuit diagrams, IEC symbols)
+1402|Add circuits to the board to see the schematic.
+1403|Circuit diagrams on A3-style sheets. Each protective device drops from the L, N and PE rails through its terminals and cable to the load, with IEC 60617 symbols and IEC 81346 device tags. Seven circuits fit on a sheet and the rails continue from sheet to sheet.
+1404|Read the schematic
+1405|Open <b>Schematic</b> for the circuit diagrams, drawn like a drawing-office set on A3-style sheets. Each protective device drops from the L, N and PE rails through its terminals and cable to the load, with IEC 60617 symbols and IEC 81346 tags. Seven circuits fit on a sheet and the PDF includes every sheet.
